@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAI-Driven Multi-Class Cardiovascular Risk Intelligence</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin:0; background: linear-gradient(135deg,#0f2027,#203a43,#2c5364); color:white; }
+        header { text-align:center; padding:20px; font-size:28px; font-weight:bold; background:#1b2a41; }
+        .container { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px; padding:30px; }
+        .card { background:rgba(255,255,255,0.08); border-radius:12px; padding:20px; box-shadow:0 8px 20px rgba(0,0,0,0.3); }
+        .card h3 { margin-top:0; color:#4fd1ff; }
+        .upload { grid-row: span 3; text-align:center; }
+        .upload img { max-width:100%; border-radius:10px; margin-top:15px; border: 2px solid #4fd1ff; }
+        button { background:#2ecc71; border:none; padding:12px 20px; color:white; font-size:16px; border-radius:8px; cursor:pointer; margin-top:10px; width: 100%; }
+        button:hover { background:#27ae60; }
+        .result-box { white-space: pre-line; line-height:1.6; }
+        .risk-high { color:#ff5c5c; font-weight:bold; }
+        .risk-medium { color:#ffc107; font-weight:bold; }
+        .risk-low { color:#2ecc71; font-weight:bold; }
+        footer { text-align:center; padding:15px; background:#1b2a41; margin-top:20px; }
+    </style>
+</head>
+<body>
+
+<header>XAI-Driven Multi-Class Cardiovascular Risk Intelligence</header>
+
+<div class="container">
+    <!-- Upload Section -->
+    <div class="card upload">
+        <h3>Upload ECG Image</h3>
+        <input type="file" id="fileInput" accept="image/*" onchange="previewImage()">
+        <img id="preview" style="display:none">
+        <button onclick="predict()">Analyze ECG</button>
+    </div>
+
+    <!-- Results Section -->
+    <div class="card">
+        <h3>Prediction</h3>
+        <p id="prediction">-</p>
+    </div>
+    <div class="card">
+        <h3>Confidence Score</h3>
+        <p id="confidence">-</p>
+    </div>
+    <div class="card">
+        <h3>Risk Level</h3>
+        <p id="risk">-</p>
+    </div>
+    <div class="card result-box">
+        <h3>Detailed Explanation</h3>
+        <p id="explanation"></p>
+    </div>
+    <div class="card result-box">
+        <h3>Recommended Diet</h3>
+        <p id="diet"></p>
+    </div>
+    <div class="card result-box">
+        <h3>Recommended Exercise</h3>
+        <p id="exercise"></p>
+    </div>
+    <div class="card result-box">
+        <h3>Common Medicines</h3>
+        <p id="medicine"></p>
+    </div>
+</div>
+
+<footer>AI Powered ECG Diagnostic System</footer>
+
+<script>
+    function previewImage() {
+        const file = document.getElementById("fileInput").files[0];
+        const preview = document.getElementById("preview");
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            preview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function predict() {
+        const file = document.getElementById("fileInput").files[0];
+        if (!file) { alert("Please select an ECG image"); return; }
+
+        const formData = new FormData();
+        formData.append("file", file);
+        document.getElementById("prediction").innerText = "Analyzing...";
+
+        try {
+            const response = await fetch("/predict", {
+                method: "POST",
+                body: formData
+            });
+            const data = await response.json();
+
+            document.getElementById("prediction").innerText = data.prediction.replace(/_/g, ' ').toUpperCase();
+            document.getElementById("confidence").innerText = data.confidence + " %";
+
+            let riskElement = document.getElementById("risk");
+            riskElement.innerText = data.risk_level;
+            riskElement.className = "risk-" + data.risk_level.toLowerCase();
+
+            document.getElementById("explanation").innerText = data.explanation;
+            document.getElementById("diet").innerText = data.diet;
+            document.getElementById("exercise").innerText = data.exercise;
+            document.getElementById("medicine").innerText = data.medicine;
+        } catch (error) {
+            alert("Server error. Ensure the FastAPI server is running.");
+        }
+    }
+</script>
+</body>
+</html>
